@@ -4,10 +4,37 @@
 
 {% block content %}
  
-    <div class="homepage-wrapper">
-        <div class="homepage-info">
-			<input placeholder="Full Name" class="entry-box" type="text" name="fullname" required>
-            <input placeholder="Organization" class="entry-box" type="text" name="organization" required>
-			<input placeholder="Email" class="entry-box" type="text" name="email" >
-			<button class="button-submit" type="submit">Submit</button>
+        <div class="applyPartner-blob">>				
+				<h1 style="font-size: 30px;">Become a Partner!</h1>
+				<div class="underline" style="width: 40%;"></div>
+				
+				<form class="signup-form" action="/partners/join" method="POST">
+
+                <select name ="Organization_DropDown" id="Organization_DropDown" class="entry-box" required>
+                    <option value=""> Select an Organization</option>
+                    {% for p in partner_list %}
+						<option value="{{p.partner_id}}"> {{p.name}} </option>
+					{% endfor %}
+
+				</select> 
+								
+				<input placeholder="First Name" class="entry-box" type="text" name="first_name" required>
+				
+				<input placeholder="Middle Name" class="entry-box" type="text" name="middle_name" >
+
+				<input placeholder="Last Name" class="entry-box" type="text" name="last_name" required>
+
+				<input placeholder="Email" class="entry-box" type="text" name="email" required>
+
+				<input placeholder="Username" class="entry-box" type="text" name="username" required>
+
+				<input placeholder="Password" class="entry-box" type="text" name="password" required>
+				
+				<input placeholder="Password Confirmation" class="entry-box" type="text" name="passwordConfirmation" required>				
+
+				<button class="button-submit" type="submit" style="margin-top: 5%;">Submit</button>
+				</form>
+		</div>
+        
+        
 {% endblock %}

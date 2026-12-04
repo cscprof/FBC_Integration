@@ -33,9 +33,74 @@ from ..users.emailVerification import send_verification_email, confirm_token
 def partners_apply_page():
     return render_template("partners/apply.html")
 
-@partners.route("/partners/join")
-def partners_join_page():
-    return render_template("partners/join.html")
+@partners.route("/partners/join", methods = ["GET", "POST"])
+def join_partner():
+
+    #populates the dropdown from the database
+    conn = get_db_connection()
+    with conn.cursor() as cursor:
+        cursor.execute("SELECT partner_id, name FROM partners ORDER BY name")
+        partner_list = cursor.fetchall()
+        conn.close()
+                
+    #Create New User
+
+    if request.method == "POST":
+        # get the entered values from the signup page
+        
+        first_name = request.form.get('first_name', '').strip()
+        last_name = request.form.get('last_name', '').strip()
+        middle_name = request.form.get('middle_name', '').strip()
+        email = request.form.get('email', '').strip()
+        graduation_year = None    
+        password_raw = request.form.get('password', '').strip()
+        passwordConfirmation = request.form.get('passwordConfirmation', '').strip()
+        username = request.form.get('username', '').strip().lower()
+        partner_id_raw = request.form.get('Organization_DropDown', '')
+        partner_id = int(partner_id_raw) if partner_id_raw else None
+        role_id = 1
+
+        # checks if entered password is the same if both fields
+        if password_raw != passwordConfirmation:
+            flash("Passwords do not match", "error")
+            return redirect(url_for('partners/join.html', partner_list=partner_list))
+        
+        if partner_id is None:
+            flash("Please select an Organization", "error")
+            return render_template("partners/join.html", partner_list = partner_list)
+
+        conn = None
+        # pass the given info to the database
+        try:
+            conn = get_db_connection()
+            with conn.cursor() as cursor:
+                sql = """
+                INSERT INTO users
+                (first_name, last_name, middle_name, password, email, graduation_year, username, role_id, partner_id)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
+                """
+                cursor.execute(sql, (first_name, last_name, middle_name, hash_plaintext(password_raw),
+                email, graduation_year, username, role_id, partner_id
+                ))
+            conn.commit()
+            flash("User created!", "success")
+            return redirect(url_for('users.login_page'))
+        # error handling for an already used username
+        except pymysql.err.IntegrityError:
+            flash('Username taken!', "error")
+        
+        # error handling for a database error
+        except DatabaseError as e:
+            print(f"DB Error: {e}")
+            flash(f"Error: {e}", "error")
+            if conn:
+                conn.rollback()
+        finally:
+            if conn:
+                conn.close()
+
+    return render_template("partners/join.html", partner_list=partner_list)
+   
 
 @partners.route("/partners")
 def partners_page():
@@ -122,3 +187,4 @@ def add_partner():
                 conn.close()
         return redirect(url_for('partners.partners_thankyou_page'))
     #ask spear if we should redirect to thankyou or user login
+
