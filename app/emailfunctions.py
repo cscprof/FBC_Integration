@@ -1,15 +1,23 @@
+#Notes
+
+#It might be better to have a separate email folder, but I didn't want to alter the file structure of the project just yet
+
+#This file contains functions that will be called by a separate email_service file that will actually perform the tasks of the email service.
+
+#Once that is functional, app/users/emailVerification will need to be changed to submit emails to the queue instead of automatically sending.
+
+#The next step is completing the email_service itself, which will run independently from flask
+#i.e, python flasky.py, python email_service.py
+
+#It is possible these functions will not work as intended in tandem with the email_service when created
+#As that becomes clearer, these functions will likely need to be altered, but the general idea of what they need to do is what I wanted to accomplish.
+
 import json
 from database import get_db_connection
 import logging
 from flask_mail import Message
 from flask import render_template
-
 from app import mail
-
-#These functions will be called by the email service file to manage the 
-#Once this functionality is complete, app/users/emailVerification will need to be changed to submit an email to the queue instead of immediately sending
-#the next action after this function is creating the service itself, which will run separately from flask
-#i.e python flasky.py THEN python email_service.py
 
 #~~~~~~~~~~~~
 #Email Queue Functions - Add things to the queue, retrieve emails from the queue, mark emails as being processed, then sent or failed
@@ -148,7 +156,7 @@ def mark_email_failed(email_id, error, max_attempts=3):
         conn.close()
 
 #~~~~~~~~~~~~~~~~~
-#Functions to actually process emails
+#EMAIL SERVICE FUNCTIONS - Builds emails, send the email, processes the email, processes all the pending emails
 #~~~~~~~~~~~~~~~~~
 
 #Builds the email
@@ -175,14 +183,12 @@ def build_email(email):
 
     return msg
 
-
-#function that just does mail send
+#function that just does mail send, probably pointless but will look cleaner
 def send_email(msg):
 
     mail.send(msg)
 
-#***
-#These are the main things that the email service will be doing
+#These next 2 are main things that the email service will be doing
 
 #***
 #Processes the email
@@ -190,22 +196,23 @@ def process_email(email):
 
     email_id = email["email_id"]
 
-    # Make sure another worker has not already claimed it
+    #Make sure it isnt currently being worked on
     if not mark_email_processing(email_id):
         return False
 
     try:
-        # Construct the email
+        #Buiild it
         msg = build_email(email)
 
-        # Send the email
+        #Send it
         send_email(msg)
 
-        # Update queue status
+        #Reflect changes in queue
         mark_email_sent(email_id)
 
         return True
 
+    #if it doesn't work, mark it as failed
     except Exception as error:
 
         logging.exception(
