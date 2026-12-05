@@ -15,13 +15,13 @@
 
         <!-- Flash Messages -->
         {% with messages = get_flashed_messages() %}
-          {% if messages %}
-            <ul class="flashes">
-              {% for message in messages %}
-                <li>{{ message }}</li>
-              {% endfor %}
-            </ul>
-          {% endif %}
+        {% if messages %}
+        <ul class="flashes">
+            {% for message in messages %}
+            <li>{{ message }}</li>
+            {% endfor %}
+        </ul>
+        {% endif %}
         {% endwith %}
 
         <h1>Add New Event</h1>
@@ -41,13 +41,16 @@
                 </div>
                 <div class="form-col">
                     <label class="event-label">Event URL</label>
-                    <small class="event-desc">Please provide a website link where users can learn more about the event.</small>
+                    <small class="event-desc">Please provide a website link where users can learn more about the
+                        event.</small>
                     <input class="entry-box" type="url" name="url" placeholder="https://..." required>
                 </div>
                 <div class="form-col">
                     <label class="event-label">Description</label>
-                    <small class="event-desc">Please explain what the event is about, who should attend, what to expect, etc.</small>
-                    <textarea name="description" class="entry-box description-textarea" placeholder="This event is for..." rows="4" required></textarea>
+                    <small class="event-desc">Please explain what the event is about, who should attend, what to expect,
+                        etc.</small>
+                    <textarea name="description" class="entry-box description-textarea"
+                        placeholder="This event is for..." rows="4" required></textarea>
                 </div>
             </div>
 
@@ -59,19 +62,22 @@
                     <select class="entry-box" name="tag" required>
                         <option value="">Select an Event Type</option>
                         {% for tag in tags %}
-                          <option value="{{ tag.content_type_id }}">{{ tag.name }}</option>
+                        <option value="{{ tag.content_type_id }}">{{ tag.name }}</option>
                         {% endfor %}
                     </select>
                 </div>
 
                 <div class="form-col">
                     <label class="event-label">Add Tag</label>
-                    <small class="event-desc">Please add any tags, including any schools associated, that could help users identify your event.</small>
+                    <small class="event-desc">Please add any tags, including any schools associated, that could help
+                        users identify your event.</small>
                     <div class="tag-search-container">
-                        <input class="entry-box" type="text" id="tagSearch" placeholder="Search tags..." autocomplete="off">
+                        <input class="entry-box" type="text" id="tagSearch" placeholder="Search tags..."
+                            autocomplete="off">
                         <div id="tagDropdown" class="tag-dropdown">
                             {% for tag in school_tags %}
-                            <div class="tag-option" data-tag-id="{{ tag.school_tag_id }}" data-tag-name="{{ tag.school_name|lower }}">
+                            <div class="tag-option" data-tag-id="{{ tag.school_tag_id }}"
+                                data-tag-name="{{ tag.school_name|lower }}">
                                 {{ tag.school_name }}
                             </div>
                             {% endfor %}
@@ -88,7 +94,6 @@
 
             <div class="form-section">
                 <h3>Event Date & Time</h3>
-                <small class="event-desc">Please provide the dates and time this event will begin and end. </small>
                 <div class="form-col">
                     <label class="event-label">Starting Date & Time</label>
                     <input class="entry-box" type="datetime-local" name="starting_date" required>
@@ -98,51 +103,67 @@
                     <input class="entry-box" type="datetime-local" name="ending_date" required>
                 </div>
                 <div class="form-col">
-                    <label class="event-label">Registration Deadline (Optional)</label>
+                    <label class="event-label">Registration Deadline</label>
+                    <small class="event-desc">(Optional) - Must be before event start date.</small>
                     <input class="entry-box" type="datetime-local" name="deadline">
                 </div>
+                
             </div>
 
             <div class="form-section">
                 <h3>Location Address</h3>
-                <small class="event-desc">If this is an in-person event, please enter the physical location of this event. If this is a virtual event, leave these fields blank.</small>
+                <small class="event-desc">If this is an in-person event, please enter the physical location of this
+                    event. <br>If this is a virtual event, leave these fields blank.</small>
                 <div class="form-col">
                     <label class="event-label">Address Line 1</label>
                     <input class="entry-box" type="text" name="event_address1" placeholder="123 Main St">
                 </div>
                 <div class="form-col">
                     <label class="event-label">Address Line 2</label>
-                    <input class="entry-box" type="text" name="event_address2" placeholder="Room #, Main Gymnasium, Auditorium, etc.">
+                    <input class="entry-box" type="text" name="event_address2"
+                        placeholder="Room #, Main Gymnasium, Auditorium, etc.">
                 </div>
-                <div class="form-col">
-                    <label class="event-label">City</label>
-                    <input class="entry-box" type="text" name="event_city" placeholder="City">
+                <div class="container address-row">
+                    <div>
+                        <label class="event-label">City</label>
+                        <input class="entry-box" type="text" name="event_city" placeholder="City">
+                    </div>
+                    <div>
+                        <label class="event-label">State</label>
+                        <input class="entry-box" type="text" name="event_state" placeholder="State">
+                    </div>
+                    <div>
+                        <label class="event-label">Zip Code</label>
+                        <input class="entry-box" type="text" name="event_postal_code" inputmode="numeric" maxlength="5"
+                            placeholder="Zip">
+                    </div>
                 </div>
-                <div class="form-col">
-                    <label class="event-label">State</label>
-                    <input class="entry-box" type="text" name="event_state" placeholder="State">
-                </div>
-                <div class="form-col">
-                    <label class="event-label">Zip Code</label>
-                    <input class="entry-box" type="text" name="event_postal_code" placeholder="Zip">
-                </div>
+
             </div>
 
             <div class="form-section">
-                <h3>Event Contact</h3>
-                <small class="event-desc">Provide contact information for an organizer of the event. Do not put your own information if you are not an organizer. These fields are optional.</small>
-                <div class="form-col">
-                    <label class="event-label">Full Name</label>
-                    <input class="entry-box" type="text" name="contact_name" placeholder="John Doe">
-                </div>
-                <div class="form-col">
-                    <label class="event-label">Phone</label>
-                    <input class="entry-box" type="tel" name="contact_phone" placeholder="xxx-xxx-xxxx">
-                </div>
-                <div class="form-col">
-                    <label class="event-label">Email</label>
-                    <input class="entry-box" type="email" name="contact_email" placeholder="contact@example.com">
-                </div>
+                <details class="contact-accordion">
+                    <summary class="contact-summary">
+                        <h3>Add Event Contact (optional)</h3>
+                    </summary>
+
+                    <div class="contact-fields">
+                        <small class="event-desc">Provide contact information for an organizer of the event. Do not put your
+                            own information if you are not an organizer.</small>
+                        <div class="form-col">
+                            <label class="event-label">Full Name</label>
+                            <input class="entry-box" type="text" name="contact_name" placeholder="John Doe">
+                        </div>
+                        <div class="form-col">
+                            <label class="event-label">Phone</label>
+                            <input class="entry-box" type="tel" name="contact_phone" placeholder="xxx-xxx-xxxx">
+                        </div>
+                        <div class="form-col">
+                            <label class="event-label">Email</label>
+                            <input class="entry-box" type="email" name="contact_email" placeholder="contact@example.com">
+                        </div>
+                    </div>
+                </details>
             </div>
 
             <div class="submit-container">

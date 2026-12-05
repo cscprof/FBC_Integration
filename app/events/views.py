@@ -189,7 +189,7 @@ def addEvent():
         if not content_type_id:
             flash("Content Type is required.", "error")
             return render_template('events/addEvent.html', form=request.form, tags=tags, school_tags=school_tags)
-
+        
         starting_date = datetime.fromisoformat(starting_date_raw)
         ending_date = datetime.fromisoformat(ending_date_raw)
 
