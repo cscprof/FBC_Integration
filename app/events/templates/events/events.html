@@ -37,35 +37,46 @@
 
         <div class="list">
             {% if upcoming_events %}
-                {% for event in upcoming_events %}
-                <div class="resource event-item"
-                     data-type="{{ event.tag }}"
-                     data-schools='{{ event.schools | tojson }}'>
-                    <div>
-                        <a href="/calendar?event={{ event.title | urlencode }}" class="event-link">
-                            <span>{{ event.title }}</span>
-                        </a><br>
-                        <small>{{ event.start.strftime('%b %d, %Y %I:%M %p') }} – {{ event.end.strftime('%b %d, %Y %I:%M %p') }}</small><br>
-                        <p>{{ event.description }}</p>
-
-                        {% set addr_parts = [event.event_address1, event.event_address2, event.event_city, event.event_state, event.event_postal_code] | select | list %}
-                        {% if addr_parts %}
-                        <small><strong>Address:</strong> {{ addr_parts | join(', ') }}</small><br>
-                        {% endif %}
-
-                        {% if event.contact_name or event.contact_phone or event.contact_email %}
-                        <small><strong>Contact:</strong>
-                            {{ event.contact_name or '' }}
-                            {% if event.contact_phone %} | {{ event.contact_phone }}{% endif %}
-                            {% if event.contact_email %} | {{ event.contact_email }}{% endif %}
-                        </small><br>
-                        {% endif %}
+            {% for event in upcoming_events %}
+            <div class="resource event-item" data-type="{{ event.tag }}" data-schools='{{ event.schools | tojson }}'>
+                <div>
+                    <div class="header-row">
+                        <div class="event-title">
+                            <a href="/calendar?event={{ event.title | urlencode }}" class="event-link">
+                                <span>{{ event.title }}</span>
+                            </a>
+                        </div>
+                        <a href="{{ event.url or '#' }}" target="_blank" class="arrow"
+                            aria-label="Visit event website">
+                            <i class="ui-icon fa-solid fa-xs fa-arrow-up-right-from-square" aria-hidden="true"></i>
+                        </a>
                     </div>
-                    <a href="{{ event.url or '#' }}" target="_blank" class="arrow" aria-label="Visit event website"><i class="ui-icon fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
+                    <div class="date-row">
+                        <div><strong>From: </strong><small>{{ event.start.strftime('%b %d, %Y %I:%M %p') }}</small>
+                        </div>
+                        <div><strong>To: </strong><small>{{ event.end.strftime('%b %d, %Y %I:%M %p') }}</small></div>
+                        <br>
+                    </div>
+                    <p>{{ event.description }}</p>
+
+                    {% set addr_parts = [event.event_address1, event.event_address2, event.event_city,
+                    event.event_state, event.event_postal_code] | select | list %}
+                    {% if addr_parts %}
+                    <small><strong>Address:</strong> {{ addr_parts | join(', ') }}</small><br>
+                    {% endif %}
+
+                    {% if event.contact_name or event.contact_phone or event.contact_email %}
+                    <small><strong>Contact:</strong>
+                        {{ event.contact_name or '' }}
+                        {% if event.contact_phone %} | {{ event.contact_phone }}{% endif %}
+                        {% if event.contact_email %} | {{ event.contact_email }}{% endif %}
+                    </small><br>
+                    {% endif %}
                 </div>
-                {% endfor %}
+            </div>
+            {% endfor %}
             {% else %}
-                <div class="resource">No upcoming events</div>
+            <div class="resource">No upcoming events</div>
             {% endif %}
         </div>
     </div>
@@ -75,22 +86,23 @@
             <summary>Past Events</summary>
             <div class="list">
                 {% if past_events %}
-                    {% for event in past_events %}
-                    <div class="resource event-item"
-                         data-type="{{ event.tag }}"
-                         data-schools='{{ event.schools | tojson }}'>
-                        <div>
-                            <a href="/calendar?event={{ event.title | urlencode }}" class="event-link">
-                                <span>{{ event.title }}</span>
-                            </a><br>
-                            <small>{{ event.start.strftime('%b %d, %Y %I:%M %p') }} – {{ event.end.strftime('%b %d, %Y %I:%M %p') }}</small><br>
-                            <p>{{ event.description }}</p>
-                        </div>
-                        <a href="{{ event.url or '#' }}" target="_blank" class="arrow" aria-label="Visit event website"><i class="ui-icon fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
+                {% for event in past_events %}
+                <div class="resource event-item" data-type="{{ event.tag }}"
+                    data-schools='{{ event.schools | tojson }}'>
+                    <div>
+                        <a href="/calendar?event={{ event.title | urlencode }}" class="event-link">
+                            <span>{{ event.title }}</span>
+                        </a><br>
+                        <small>{{ event.start.strftime('%b %d, %Y %I:%M %p') }} – {{ event.end.strftime('%b %d, %Y %I:%M
+                            %p') }}</small><br>
+                        <p>{{ event.description }}</p>
                     </div>
-                    {% endfor %}
+                    <a href="{{ event.url or '#' }}" target="_blank" class="arrow" aria-label="Visit event website"><i
+                            class="ui-icon fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
+                </div>
+                {% endfor %}
                 {% else %}
-                    <div class="resource">No past events</div>
+                <div class="resource">No past events</div>
                 {% endif %}
             </div>
         </details>
