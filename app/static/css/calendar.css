@@ -15,9 +15,9 @@ body {
   flex-direction: row;
   justify-content: center;
   align-items: center;
-  gap: 60px; 
+  gap: 60px;
   padding: 60px 100px;
-  flex-wrap: wrap; 
+  flex-wrap: wrap;
 }
 
 .calendar-container {
