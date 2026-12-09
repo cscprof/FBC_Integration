@@ -1,8 +1,9 @@
-#Notes
+#Notes for future email implementation
 
 #It might be better to have a separate email folder, but I didn't want to alter the file structure of the project just yet
 
 #This file contains functions that will be called by a separate email_service file that will actually perform the tasks of the email service.
+#Any mail that needs to be sent by the app will be sent to the database as pending, the email service will search for pending emails and try to send them
 
 #Once that is functional, app/users/emailVerification will need to be changed to submit emails to the queue instead of automatically sending.
 
@@ -20,7 +21,7 @@ from flask import render_template
 from app import mail
 
 #~~~~~~~~~~~~
-#Email Queue Functions - Add things to the queue, retrieve emails from the queue, mark emails as being processed, then sent or failed
+#Email QUEUE FUNCTIONS - Add things to the queue, retrieve emails from the queue, mark emails as being processed, then sent or failed
 #~~~~~~~~~~~~
 
 #Add email to queue
