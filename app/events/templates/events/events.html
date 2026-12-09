@@ -19,11 +19,9 @@
             <label for="contentTypeFilter">Content Type:</label>
             <select id="contentTypeFilter" class="form-select d-inline-block w-auto">
                 <option value="">All</option>
-                <option value="Worship">Worship</option>
-                <option value="Retreat">Retreat</option>
-                <option value="Training">Training</option>
-                <option value="Service">Service</option>
-                <option value="Meeting">Meeting</option>
+                {% for content_type in content_types %}
+                <option value="{{ content_type }}">{{ content_type }}</option>
+                {% endfor %}
             </select>
 
             <label for="schoolFilter" class="ms-3">School:</label>

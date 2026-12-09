@@ -614,6 +614,8 @@ def events():
             with conn.cursor() as cursor:
                 cursor.execute("SELECT tag_name FROM tags where tag_type='school' ORDER BY tag_name")
                 schools = [row['tag_name'] for row in cursor.fetchall()]
+                cursor.execute("SELECT name FROM content_types ORDER BY name")
+                content_types = [row['name'] for row in cursor.fetchall()]
         finally:
             conn.close()
 
@@ -621,7 +623,8 @@ def events():
             'events/events.html',
             upcoming_events=upcoming_events,
             past_events=past_events,
-            schools=schools
+            schools=schools,
+            content_types=content_types
         )
 
     except Exception as err:
