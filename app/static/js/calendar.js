@@ -30,8 +30,22 @@ document.addEventListener('DOMContentLoaded', function() {
         <p><strong>Content Type:</strong> ${ep.tag || "N/A"}</p>
         <p><strong>Schools: </strong>${schoolsList}</p>
         <p><strong>Tags: </strong>${tagList}</p>
-        <p><strong>Start:</strong> ${info.event.start.toLocaleString()}</p>
-        <p><strong>End:</strong> ${info.event.end.toLocaleString()}</p>
+        <p><strong>Start:</strong> ${info.event.start.toLocaleString(undefined, {
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit',
+          hour: 'numeric',
+          minute: '2-digit',
+          hour12: true
+        })}</p>
+        <p><strong>End:</strong> ${info.event.end.toLocaleString(undefined, {
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit',
+          hour: 'numeric',
+          minute: '2-digit',
+          hour12: true
+        })}</p>
         <p><strong>Registration Deadline:</strong> ${ep.registration_deadline
         ? new Date(ep.registration_deadline).toLocaleString()
         : 'N/A'}</p>

@@ -2,3 +2,36 @@
     text-decoration: none;
     color: inherit;
 }
+
+strong {
+    color: #2D44CC;
+}
+
+.header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+}
+
+.event-title {
+    margin: 0;
+    line-height: 1.25;
+}
+
+.date-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.event-item {
+    background-color: #ffffff;
+    padding-left: 6px;
+    padding-right: 6px;
+    border: 1px solid lightgrey;
+    border-radius: 8px;
+}
+
