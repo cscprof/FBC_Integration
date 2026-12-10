@@ -8,7 +8,7 @@
         <h1 class="title has-text-centered">Resource Administration</h1>
 
         <div class="uploadbutton">
-            <button onclick="document.getElementById('uploadModal').style.display='flex'" class="uploadresourcebtn">
+            <button type="button" onclick="openUploadModal()" class="uploadresourcebtn">
                 <i class="ui-icon fa-solid fa-plus" aria-hidden="true"></i> Add Resource
             </button>
         </div>
@@ -17,17 +17,15 @@
             <div class="searchfilter">
                 <div class="searchcontainer">
                     <form class="searchform" onsubmit="return false;">
-                        <input type="text" placeholder="Search by title, URL, contact..." class="searchinput" id="adminSearchInput">
+                        <input type="text" placeholder="Search by title, description, URL, contact..." class="searchinput" id="adminSearchInput">
                     </form>
                 </div>
                 <div class="categorydropdown">
                     <select class="categoryselect" id="adminCategorySelect">
                         <option value="all">All Categories</option>
-                        {% if categories %}
-                            {% for cat in categories %}
-                                <option value="{{ cat.resource_category_name }}">{{ cat.resource_category_name|title }}</option>
-                            {% endfor %}
-                        {% endif %}
+                        {% for cat in categories %}
+                            <option value="{{ cat.resource_category_id }}">{{ cat.display_name }}</option>
+                        {% endfor %}
                     </select>
                 </div>
             </div>
@@ -42,19 +40,24 @@
                             <th class="has-text-centered">Actions</th>
                         </tr>
                     </thead>
-                    <tbody id="adminResourceRows">
+                    <tbody id="adminResourceRows" data-api-url="{{ url_for('resources.api_get_resources') }}">
                         {% for resource in resources %}
                         <tr
+                            data-resource-id="{{ resource.resource_id }}"
+                            data-category-id="{{ resource.resource_category_id }}"
                             data-category="{{ resource.resource_category_name }}"
-                            data-search="{{ resource.description }} {{ resource.url }} {{ resource.contact_name or '' }} {{ resource.contact_email or '' }} {{ resource.contact_phone or '' }}"
+                            data-search="{{ resource.title }} {{ resource.description }} {{ resource.url }} {{ resource.contact_name }} {{ resource.contact_email }} {{ resource.contact_phone }} {{ resource.tags_csv }}"
                         >
                             <td>
                                 {% if resource.url %}
                                 <a href="{{ resource.url }}" target="_blank" rel="noopener noreferrer" class="resourcelink">
-                                    {{ resource.description }}
+                                    {{ resource.title }}
                                 </a>
                                 {% else %}
-                                    {{ resource.description }}
+                                    {{ resource.title }}
+                                {% endif %}
+                                {% if resource.description %}
+                                <div class="admin-resource-description">{{ resource.description }}</div>
                                 {% endif %}
                             </td>
                             <td>{{ resource.resource_category_name|title }}</td>
@@ -68,14 +71,16 @@
                             </td>
                             <td class="has-text-centered">
                                 <button
+                                    type="button"
                                     class="button is-small edit-resource-btn-inline"
                                     data-resource-id="{{ resource.resource_id }}"
-                                    data-title="{{ resource.description|e }}"
+                                    data-title="{{ resource.title|e }}"
+                                    data-description="{{ resource.description|e }}"
                                     data-url="{{ resource.url|e }}"
                                     data-category-id="{{ resource.resource_category_id }}"
-                                    data-name="{{ resource.contact_name or ''|e }}"
-                                    data-email="{{ resource.contact_email or ''|e }}"
-                                    data-phone="{{ resource.contact_phone or ''|e }}"
+                                    data-name="{{ resource.contact_name|e }}"
+                                    data-email="{{ resource.contact_email|e }}"
+                                    data-phone="{{ resource.contact_phone|e }}"
                                 >
                                     <i class="ui-icon fa-solid fa-pen-to-square" aria-hidden="true"></i> Edit
                                 </button>
@@ -98,31 +103,32 @@
     <div class="modalcontent">
         <div class="modalheader">
             <h2 class="modaltitle"><i class="ui-icon fa-solid fa-plus" aria-hidden="true"></i> Add Resource</h2>
+            <button type="button" onclick="closeUploadModal()" class="modalclose" aria-label="Close"><i class="ui-icon fa-solid fa-xmark" aria-hidden="true"></i></button>
         </div>
 
-        <form action="{{ url_for('resources.upload_resource') }}" method="POST" class="modalform">
+        <form id="uploadForm" action="{{ url_for('resources.upload_resource') }}" method="POST" class="modalform">
             <input type="text" name="title" placeholder="Resource Name *" required>
             <input type="text" name="description" placeholder="Description (Optional)">
             <input type="text" name="url" placeholder="Add Link *" required>
             <input type="text" name="contact_name" placeholder="Contact Name (Optional)">
             <input type="text" name="contact_email" placeholder="Contact Email (Optional)">
             <input type="text" name="contact_phone" placeholder="Contact Phone Number (Optional)">
-            <select name="resource_category_id" required>
+            <select id="uploadCategory" name="resource_category_id" required>
                 <option value="">Category *</option>
                 {% for cat in categories %}
-                    <option value="{{ cat.resource_category_id }}">{{ cat.resource_category_name|title }}</option>
+                    <option value="{{ cat.resource_category_id }}">{{ cat.display_name }}</option>
                 {% endfor %}
             </select>
 
             <label for="tags-list">Choose applicable tag(s):</label>
-            <select id="tags-list" name="tags-list[]" optional multiple size="4">                
+            <select id="tags-list" name="tags-list[]" multiple size="4">
                 {% for tag in tag_list %}
                     <option value="{{ tag.tag_id }}">{{ tag.tag_name|title }}</option>
-                {% endfor %}                
+                {% endfor %}
             </select>
-           
+
             <div class="modalformactions">
-                <button type="button" onclick="document.getElementById('uploadModal').style.display='none'" class="modalbtncancel">Cancel</button>
+                <button type="button" onclick="closeUploadModal()" class="modalbtncancel">Cancel</button>
                 <button type="submit" class="modalbtnsubmit">Submit</button>
             </div>
         </form>
@@ -133,7 +139,7 @@
     <div class="modalcontent">
         <div class="modalheader">
             <h2 class="modaltitle">Edit Resource</h2>
-            <button onclick="closeEditModal()" class="modalclose" aria-label="Close"><i class="ui-icon fa-solid fa-xmark" aria-hidden="true"></i></button>
+            <button type="button" onclick="closeEditModal()" class="modalclose" aria-label="Close"><i class="ui-icon fa-solid fa-xmark" aria-hidden="true"></i></button>
         </div>
 
         <form action="{{ url_for('resources.edit_resource', resource_id=0) }}"
@@ -144,6 +150,9 @@
 
             <label for="editTitle" class="modallabel">Title *</label>
             <input type="text" id="editTitle" name="title" placeholder="Title *" required>
+
+            <label for="editDescription" class="modallabel">Description (Optional)</label>
+            <input type="text" id="editDescription" name="description" placeholder="Description (Optional)">
 
             <label for="editUrl" class="modallabel">Add Link *</label>
             <input type="text" id="editUrl" name="url" placeholder="Add Link *" required>
@@ -160,18 +169,9 @@
             <label for="editCategory" class="modallabel">Category *</label>
             <select id="editCategory" name="resource_category_id" required>
                 <option value="">Category *</option>
-                {% if categories %}
-                    {% for cat in categories %}
-                        <option value="{{ cat.resource_category_id }}">{{ cat.resource_category_name|title }}</option>
-                    {% endfor %}
-                {% else %}
-                    <option value="1">College</option>
-                    <option value="2">Mental</option>
-                    <option value="3">Jobs</option>
-                    <option value="4">Tutoring</option>
-                    <option value="5">Activities</option>
-                    <option value="6">Career</option>
-                {% endif %}
+                {% for cat in categories %}
+                    <option value="{{ cat.resource_category_id }}">{{ cat.display_name }}</option>
+                {% endfor %}
             </select>
 
             <div class="modalformactions">

@@ -3,33 +3,32 @@
 {% block title %}Edit User{% endblock %}
 
 {% block content %}
-<div class="edit-user-blob">
-    <h1>Edit User {{ user.user_id }}: {{user.first_name}} {{user.last_name}} </h1>
+<div class="profile-page profile-page--narrow">
+    <a href="/admin/users" class="profile-back-link"><i class="ui-icon fa-solid fa-arrow-left" aria-hidden="true"></i> Back to users</a>
 
-    <form class="edit-profile-form" method="post" action="{{ url_for('.edit_user', user_id=user.user_id) }}">
-        <label class="edituser-label">First name:</label>
-        <input class="edituser-entry-box" type="text" name="first_name" value="{{ user.first_name }}">
+    <div class="profile-card">
+        <div class="profile-hero">
+            <div>
+                <h1 class="profile-name"><i class="ui-icon fa-solid fa-pen-to-square" aria-hidden="true"></i> Edit User {{ user.user_id }}: {{ user.first_name }} {{ user.last_name }}</h1>
+                <span class="profile-username">@{{ user.username }}</span>
+            </div>
+        </div>
 
-        <label class="edituser-label">Middle name:</label>
-        <input class="edituser-entry-box" type="text" name="middle_name" value="{{ user.middle_name }}">
-
-        <label class="edituser-label">Last name:</label>
-        <input class="edituser-entry-box" type="text" name="last_name" value="{{ user.last_name }}">
-
-        <label class="edituser-label">Email:</label>
-        <input class="edituser-entry-box" type="email" name="email" value="{{ user.email }}">
-
-        <label class="edituser-label">Graduation year:</label>
-        <input class="edituser-entry-box" type="text" name="graduation_year" value="{{ user.graduation_year }}">
-
-        <label class="edituser-label">Username:</label>
-        <input class="edituser-entry-box" type="text" name="username" value="{{ user.username }}">
-
-        <label class="edituser-label">Role ID:</label>
-        <input class="edituser-entry-box" type="text" name="role_id" value="{{ user.role_id }}">
-
-        <button class="edituser-button-submit" type="submit">Save changes</button>
-        <a class="button edituser-button-cancel" href="/admin/users">Cancel</a>
-    </form>
+        <form class="profile-form" method="post" action="{{ url_for('.edit_user', user_id=user.user_id) }}">
+            <div class="profile-form-grid">
+                <div class="profile-form-group"><label>First name:</label><input type="text" name="first_name" value="{{ user.first_name or '' }}"></div>
+                <div class="profile-form-group"><label>Middle name:</label><input type="text" name="middle_name" value="{{ user.middle_name or '' }}"></div>
+                <div class="profile-form-group"><label>Last name:</label><input type="text" name="last_name" value="{{ user.last_name or '' }}"></div>
+                <div class="profile-form-group"><label>Graduation year:</label><input type="text" name="graduation_year" value="{{ user.graduation_year or '' }}"></div>
+                <div class="profile-form-group profile-span-full"><label>Email:</label><input type="email" name="email" value="{{ user.email or '' }}"></div>
+                <div class="profile-form-group"><label>Username:</label><input type="text" name="username" value="{{ user.username or '' }}"></div>
+                <div class="profile-form-group"><label>Role ID:</label><input type="text" name="role_id" value="{{ user.role_id }}"></div>
+            </div>
+            <div class="profile-form-actions">
+                <a class="profile-btn profile-btn-secondary" href="/admin/users">Cancel</a>
+                <button class="profile-btn profile-btn-primary" type="submit"><i class="ui-icon fa-solid fa-check" aria-hidden="true"></i> Save changes</button>
+            </div>
+        </form>
+    </div>
 </div>
 {% endblock %}

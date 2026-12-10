@@ -12,151 +12,99 @@
         </p>
 
         <div class="resources">
+            <div class="back-to-categories-bar">
+                <a href="{{ url_for('resources.resource_directory') }}" class="back-to-categories-btn">
+                    <i class="ui-icon fa-solid fa-arrow-left" aria-hidden="true"></i> Back to Categories
+                </a>
+            </div>
+
             <div class="searchfilter">
                 <div class="searchcontainer">
-                    <form class="searchform">
-                        <input type="text" placeholder="Search resources..." class="searchinput" name="search">                        
+                    <form class="searchform" onsubmit="return false;">
+                        <input type="text" placeholder="Search resources..." class="searchinput" name="search">
                     </form>
                 </div>
 
                 <div class="categorydropdown">
-                    <select class="categoryselect">
-                        <option value="0">All Categories</option>
-                        <option value="1">College</option>
-                        <option value="2">Scholarships</option>
-                        <option value="3">Mental Health</option>
-                        <option value="4">Jobs</option>
-                        <option value="5">Activities</option>
-                        <option value="6">Other</option>
+                    <select class="categoryselect" id="resourceCategorySelect">
+                        <option value="0" {% if selected_category_id == 0 %}selected{% endif %}>All Categories</option>
+                        {% for cat in categories %}
+                            <option value="{{ cat.resource_category_id }}" {% if selected_category_id == cat.resource_category_id %}selected{% endif %}>
+                                {{ cat.display_name }}
+                            </option>
+                        {% endfor %}
                     </select>
                 </div>
             </div>
 
-            <div class="examplegrid" id="resourcesgrid">
+            <div class="resource-search-grid"
+                 id="resourcesgrid"
+                 data-api-url="{{ url_for('resources.api_get_resources') }}"
+                 data-search-base-url="{{ url_for('resources.search') }}">
                 {% for resource in resources %}
-
-                <!-- <p>{{ resource }}</p> -->
                 <div class="resource-card-wrapper"
+                     data-resource-id="{{ resource.resource_id }}"
                      data-category="{{ resource.resource_category_name }}"
                      data-category-id="{{ resource.resource_category_id }}"
-                     data-title="{{ resource.description|e }}"
+                     data-title="{{ resource.title|e }}"
+                     data-description="{{ resource.description|e }}"
                      data-url="{{ resource.url|e }}"
                      data-category-name="{{ resource.resource_category_name|e }}"
-                     data-name="{{ resource.contact_name or ''|e }}"
-                     data-email="{{ resource.contact_email or ''|e }}"
-                     data-phone="{{ resource.contact_phone or ''|e }}"
+                     data-name="{{ resource.contact_name|e }}"
+                     data-email="{{ resource.contact_email|e }}"
+                     data-phone="{{ resource.contact_phone|e }}"
+                     data-tags="{{ resource.tags_csv|e }}"
                 >
-                    <div class="resource-card-link" role="button" tabindex="0" aria-label="View resource details">
-                        <div class="exampleboxes">
-                            <h3>{{ resource.description }}</h3>
-                        </div>
+                    {% if resource.url %}
+                    <a href="{{ resource.url }}"
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       class="resource-card-link">
+                    {% else %}
+                    <div class="resource-card-link">
+                    {% endif %}
+                        <article class="resource-card">
+                            <div class="resource-card-body">
+                                <h3 class="resource-card-title">{{ resource.title }}</h3>
+                                {% if resource.description %}
+                                <p class="resource-card-desc">{{ resource.description }}</p>
+                                {% endif %}
+                            </div>
+
+                            <div class="resource-card-footer">
+                                {% if resource.url %}
+                                <span class="resource-card-domain">{{ resource.display_domain or resource.url }}</span>
+                                <i class="ui-icon fa-solid fa-arrow-up-right-from-square resource-external-icon" aria-hidden="true"></i>
+                                {% else %}
+                                <span class="resource-card-domain resource-no-link">No website link</span>
+                                {% endif %}
+                            </div>
+                        </article>
+                    {% if resource.url %}
+                    </a>
+                    {% else %}
                     </div>
-
-                    {% if is_manager(current_user) %}
-                    {% if resource.resource_id is defined %}
-                    <button class="edit-resource-btn" 
-                            title="Edit resource"
-                            data-resource-id="{{ resource.resource_id }}"
-                            data-title="{{ resource.description|e }}"
-                            data-url="{{ resource.url|e }}"
-                            data-category-id="{{ resource.resource_category_id }}"
-                            data-name="{{ resource.contact_name or ''|e }}"
-                            data-email="{{ resource.contact_email or ''|e }}"
-                            data-phone="{{ resource.contact_phone or ''|e }}"
-                            data-tags="{{ resource.reourcce_tags or ''|e }}">
-                        <i class="ui-icon fa-solid fa-pen-to-square" aria-hidden="true"></i> Edit
-                    </button>
                     {% endif %}
-                    {% endif %}
-
                 </div>
                 {% endfor %}
             </div>
-        </div>
 
-        
+            <div id="noResultsState" class="no-results-state" {% if resources %}style="display: none;"{% endif %}>
+                <div class="no-results-icon">
+                    <i class="ui-icon fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                </div>
+                <h3 class="no-results-title">No resources found</h3>
+                <p class="no-results-subtitle" id="noResultsSubtitle">
+                    Try adjusting your search terms or switching to another category.
+                </p>
+                <button type="button" id="resetResourceFiltersBtn" class="reset-filters-btn">
+                    <i class="ui-icon fa-solid fa-rotate-left" aria-hidden="true"></i> Reset Filters
+                </button>
+            </div>
+        </div>
     </div>
 </section>
-
-<div id="editModal" class="modal">
-    <div class="modalcontent">
-        <div class="modalheader">
-            <h2 class="modaltitle">Edit Resource</h2>
-            <button onclick="closeEditModal()" class="modalclose" aria-label="Close"><i class="ui-icon fa-solid fa-xmark" aria-hidden="true"></i></button>
-        </div>
-        
-        <form action="{{ url_for('resources.edit_resource', resource_id=0) }}"
-              data-edit-url-template="{{ url_for('resources.edit_resource', resource_id=0) }}"
-              data-delete-url-template="{{ url_for('resources.delete_resource', resource_id=0) }}"
-              method="POST" class="modalform" id="editForm">
-            <input type="hidden" id="editResourceId" name="resource_id">
-            
-            <label for="editTitle" class="modallabel">Title *</label>
-            <input type="text" id="editTitle" name="title" placeholder="Title *" required>
-            
-            <label for="editUrl" class="modallabel">URL *</label>
-            <input type="text" id="editUrl" name="url" placeholder="URL *" required>
-            
-            <label for="editName" class="modallabel">Contact Name (Optional)</label>
-            <input type="text" id="editName" name="name" placeholder="Contact Name (Optional)">
-            
-            <label for="editEmail" class="modallabel">Contact Email (Optional)</label>
-            <input type="text" id="editEmail" name="email" placeholder="Contact Email (Optional)">
-            
-            <label for="editPhone" class="modallabel">Contact Phone Number (Optional)</label>
-            <input type="text" id="editPhone" name="phone" placeholder="Contact Phone Number (Optional)">
-            
-            <label for="editCategory" class="modallabel">Category *</label>
-            <select id="editCategory" name="resource_category_id" required>
-                <option value="">Category *</option>
-                {% for cat in categories %}
-                    <option value="{{ cat.resource_category_id }}">{{ cat.resource_category_name|title }}</option>
-                {% endfor %}}
-            </select>
-            
-            <div class="modalformactions">
-                <button type="button" onclick="closeEditModal()" class="modalbtncancel">Cancel</button>
-                <button type="button" onclick="deleteResource()" class="modalbtndelete"><i class="ui-icon fa-solid fa-trash-can" aria-hidden="true"></i> Delete</button>
-                <button type="submit" class="modalbtnsubmit"><i class="ui-icon fa-solid fa-check" aria-hidden="true"></i> Save Changes</button>
-            </div>
-        </form>
-    </div>
-</div>
-
-<div id="resourceInfoModal" class="modal" aria-hidden="true">
-    <div class="modalcontent resource-info-modal">
-        <div class="modalheader">
-            <h2 class="modaltitle" id="resourceInfoTitle">Resource</h2>
-            <button type="button" onclick="closeResourceInfoModal()" class="modalclose" aria-label="Close"><i class="ui-icon fa-solid fa-xmark" aria-hidden="true"></i></button>
-        </div>
-
-        <div class="resource-info-body">
-            <div class="resource-info-section">
-                <div class="resource-info-row">
-                    <div class="resource-info-section-title">Category:</div>
-                    <div class="resource-info-value" id="resourceInfoCategory">-</div>
-                </div>
-            </div>
-
-            <div class="resource-info-section">
-                <div class="resource-info-section-title">Contact:</div>
-                <div class="resource-info-contact">
-                    <div class="resource-info-contact-line" id="resourceInfoName"></div>
-                    <div class="resource-info-contact-line" id="resourceInfoEmail"></div>
-                    <div class="resource-info-contact-line" id="resourceInfoPhone"></div>
-                    <div class="resource-info-contact-empty" id="resourceInfoNoContact">No contact information provided.</div>
-                </div>
-            </div>
-
-            <div class="modalformactions resource-info-actions">
-                <a id="resourceInfoLink" class="modalbtnsubmit resource-info-primary" target="_blank" rel="noopener noreferrer">Open Link</a>
-                <button type="button" onclick="closeResourceInfoModal()" class="modalbtncancel">Close</button>
-            </div>
-        </div>
-    </div>
-</div>
 
 <script src="{{ url_for('static', filename='js/resourcesearch.js') }}"></script>
 
 {% endblock %}
-

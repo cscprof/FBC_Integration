@@ -11,7 +11,7 @@ from . import users
 # Authentication and role checking
 from flask_login import login_user, login_required, logout_user, current_user
 from .loginManager import role_required
-from .roles import MANAGER_ROLES
+from .roles import MANAGER_ROLES, is_manager
 from .passwords import hash_plaintext, hash_check_matches
 from .authentication import authenticate_user
 from .emailVerification import send_verification_email, confirm_token
@@ -284,9 +284,11 @@ def edit_user(user_id):
     return render_template("adminpanel/edit_user.html", user=user)
 
 @users.route("/profile")
+@users.route("/profile/<username>")
 @login_required
-def profile():
+def profile(username=None):
 
+    target_username = username if (username and is_manager(current_user)) else current_user.username
     conn = None
     # allows logged in users to go to their respective profile page
     try:
@@ -297,7 +299,7 @@ def profile():
                 FROM users
                 WHERE username = %s
             """
-            cursor.execute(sql, (current_user.username,))
+            cursor.execute(sql, (target_username,))
             output = cursor.fetchall()
 
     except DatabaseError as e:
