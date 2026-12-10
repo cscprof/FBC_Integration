@@ -114,7 +114,7 @@ def partners_page():
             return render_template('partners/index.html', partners=partners, users=users)
     except Exception as e:
         flash(f"Error loading partners: {e}", "danger")
-        return redirect(url_for('home.index'))
+        return redirect(url_for('home.home_page'))
     finally:
         if conn:
             conn.close()

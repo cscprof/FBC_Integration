@@ -1,10 +1,8 @@
 {% extends 'base.html' %}
 
 {% block content %}
-<head>
+<div>
     <h1 style="font-size: 30px; margin: auto;">Our Partners</h1>
-</head>
-<body>
 
     {% if partners %}
       <div class="examplepartnerscontainer">
@@ -23,6 +21,7 @@
     {% else %}
       <div class="resource">No partners found.</div>
     {% endif %}
+</div>
 
     {% if current_user.role == 4 %}
       <h1 style="font-size: 30px; margin: auto;">Your Users</h1>
@@ -142,7 +141,6 @@
 </script>
 -->>
 
-</div>
 <br>
 
 <button class="btn-approve" onclick="location.href='/partners/apply'" type="button">Become a partner!</a>

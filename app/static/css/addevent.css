@@ -139,9 +139,13 @@ h1 {
     margin-top: 0;
     margin-bottom: 15px;
     font-size: 1.2rem;
-    color: inherit;
+    color: #aaeb54;
     border-bottom: 1px solid rgba(255, 255, 255, 0.2);
     padding-bottom: 5px;
+}
+.form-section button {
+    font-size: 1.2rem;
+    color: #aaeb54;
 }
 .form-row {
     display: flex;
@@ -259,4 +263,58 @@ textarea {
     padding: 12px 30px;
     font-size: 1.1rem;
     border-radius: 8px;
+    font-weight: 600;
+}
+
+.entry-box[type="datetime-local"] {
+    padding: 0 0 0 10px;
+    overflow: hidden;
+    line-height: normal;
+}
+
+.entry-box[type="datetime-local"]::-webkit-calendar-picker-indicator {
+    padding: 10px;
+    margin: 0;
+    border-radius: 0 9px 9px 0;
+    border-left: 1px solid rgba(0, 0, 0, 0.14);
+    cursor: pointer;
+    background-color: rgba(0, 0, 0, 0.09);
+    transition: background-color 0.15s ease;
+}
+
+.entry-box[type="datetime-local"]::-webkit-calendar-picker-indicator:hover {
+    background-color: rgba(0, 0, 0, 0.15);
+}
+
+.address-row {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.address-row > div {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.address-row .entry-box {
+  width: 100%;
+  box-sizing: border-box;
+}
+.address-row > div:nth-child(1) { flex: 2; }
+.address-row > div:nth-child(2) { flex: 0.7; }
+.address-row > div:nth-child(3) { flex: 1; }
+
+.contact-summary {
+    cursor: pointer;
+    list-style-position: outside;
+    user-select: none;
+}
+.contact-summary h3 {
+    display: inline-block;
+}
+.contact-fields {
+    margin-top: 12px;
 }

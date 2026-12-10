@@ -14,165 +14,51 @@
         <div class="resources">
             <div class="searchfilter">
                 <div class="searchcontainer">
-                    <form class="searchform">
-                        <input type="text" placeholder="Search resources..." class="searchinput" name="search">
+                    <form class="searchform" onsubmit="return false;">
+                        <input type="text" placeholder="Search categories..." class="searchinput" name="search">
                     </form>
                 </div>
 
                 <div class="categorydropdown">
-                    <select class="categoryselect">
+                    <select class="categoryselect" id="directoryCategorySelect">
                         <option value="all">All Categories</option>
-                        <option value="college">College</option>
-                        <option value="scholarship">Scholarships</option>
-                        <option value="mental">Mental Health</option>
-                        <option value="job">Jobs</option>
-                        <option value="activities">Activities</option>
-                        <option value="other">Other</option>
+                        {% for cat in categories %}
+                            <option value="{{ cat.resource_category_id }}">{{ cat.display_name }}</option>
+                        {% endfor %}
                     </select>
                 </div>
             </div>
 
-            <div class="examplegrid" id="resourcesgrid">
-
-                <!-- College -->
-                <a href="{{ url_for('resources.search') }}?category=1" class="resource-card-link">
-                    <div class="exampleboxes" data-category="college">
-
+            <div class="examplegrid" id="resourcesgrid" data-categories-api-url="{{ url_for('resources.api_get_categories') }}">
+                {% for cat in categories %}
+                <a href="{{ cat.search_url }}"
+                   class="resource-card-link directory-category-link"
+                   data-category-id="{{ cat.resource_category_id }}"
+                   data-category="{{ cat.resource_category_name|lower }}">
+                    <div class="exampleboxes" data-category="{{ cat.resource_category_name|lower }}">
                         <div class="card-image">
-                            <img src="{{ url_for('static', filename='images/college.jpg') }}" alt="College">
+                            <img src="{{ cat.image_url }}" alt="{{ cat.display_name }}" width="140" height="220" decoding="async">
                         </div>
 
                         <div class="card-content">
-                            <h3>College</h3>
-                        
-                        <p>Explore resources for college planning, applications, admissions, campus visits, and higher education opportunities.</p>
-
-                        </div>      
-                    </div>
-                </a>
-
-                <!-- Scholarships -->
-                <a href="{{ url_for('resources.search') }}?category=2" class="resource-card-link">
-                    <div class="exampleboxes" data-category="scholarship">
-
-                        <div class="card-image">
-                            <img src="{{ url_for('static', filename='images/scholarships.jpg') }}" alt="Scholarships">
-                        </div>
-
-                        <div class="card-content">
-                            <h3>Scholarships</h3>
-                            <p>Find scholarships, financial aid programs, local grants, and other funding opportunities to help pay for education.</p>
-
+                            <h3>{{ cat.display_name }}</h3>
+                            <p>{{ cat.description }}</p>
+                            <span class="category-resource-count">
+                                {{ cat.resource_count }} {{ 'resource' if cat.resource_count == 1 else 'resources' }}
+                            </span>
                         </div>
                     </div>
                 </a>
-
-                <!-- Mental Health -->
-                <a href="{{ url_for('resources.search') }}?category=3" class="resource-card-link">
-                    <div class="exampleboxes" data-category="mental">
-
-                        <div class="card-image">
-                            <img src="{{ url_for('static', filename='images/mentalhealth.jpg') }}" alt="Mental Health">
-                        </div>
-
-                        <div class="card-content">
-                            <h3>Mental Health</h3>
-                            <p>Access counseling services, wellness resources, crisis support, and tools that promote mental and emotional well-being.</p>
-                        </div>
-
-                    </div>
-                </a>
-
-                <!-- Jobs -->
-                <a href="{{ url_for('resources.search') }}?category=4" class="resource-card-link">
-                    <div class="exampleboxes" data-category="jobs">
-
-                        <div class="card-image">
-                            <img src="{{ url_for('static', filename='images/jobs.jpg') }}" alt="Jobs">
-                        </div>
-
-                        <div class="card-content">
-                            <h3>Jobs</h3>
-                            <p>Discover job opportunities, internships, summer employment, career exploration programs, and resume and interview help.</p>
-                        </div>
-
-                    </div>
-                </a>
-
-                <!-- Activities -->
-                <a href="{{ url_for('resources.search') }}?category=5" class="resource-card-link">
-                    <div class="exampleboxes" data-category="activities">
-
-                        <div class="card-image">
-                            <img src="{{ url_for('static', filename='images/activities.jpg') }}" alt="Activities">
-                        </div>
-
-                        <div class="card-content">
-                            <h3>Activities</h3>
-                            <p>Get involved through clubs, sports, volunteer work, youth groups, events, and community programs that match your interests.</p>
-                        </div>
-
-                    </div>
-                </a>
-
-                <!-- Other -->
-                <a href="{{ url_for('resources.search') }}?category=6" class="resource-card-link">
-                    <div class="exampleboxes" data-category="other">
-
-                        <div class="card-image">
-                            <img src="{{ url_for('static', filename='images/other.jpg') }}" alt="Other">
-                        </div>
-
-                        <div class="card-content">
-                            <h3>Other</h3>
-                            <p>Browse additional support services, community resources, workshops, and miscellaneous resources.</p>
-                        </div>
-
-                    </div>
-                </a>
+                {% else %}
+                <div class="empty-resources-message">
+                    No resource categories available yet.
+                </div>
+                {% endfor %}
             </div>
         </div>
     </div>
 </section>
 
 <script src="{{ url_for('static', filename='js/resourceDirectory.js') }}"></script>
-
-<!-- <div id="uploadModal">
-    <div class="modalcontent">
-        <div class="modalheader">
-            <h2 class="modaltitle">Upload Resource</h2>
-        </div>
-
-        <form action="{{ url_for('resources.upload_resource') }}" method="POST" class="modalform">
-            <input type="text" name="title" placeholder="Title *" required>
-            <input type="text" name="url" placeholder="URL *" required>
-            <input type="text" name="name" placeholder="Contact Name (Optional)">
-            <input type="text" name="email" placeholder="Contact Email (Optional)">
-            <input type="text" name="phone" placeholder="Contact Phone Number (Optional)">
-
-            <select name="resource_category_id" required>
-                <option value="">Category *</option>
-                {% if categories %}
-                    {% for cat in categories %}
-                        <option value="{{ cat.resource_category_id }}">{{ cat.resource_category_name|title }}</option>
-                    {% endfor %}
-                {% else %}
-                    <option value="1">College</option>
-                    <option value="2">Scholarships</option>
-                    <option value="3">Mental Health</option>
-                    <option value="4">Jobs</option>
-                    <option value="5">Activities</option>
-                    <option value="6">Other</option>
-                {% endif %}
-            </select>
-
-            <div class="modalformactions">
-                <button type="button" onclick="document.getElementById('uploadModal').style.display='none'" class="modalbtncancel">Cancel</button>
-                <button type="submit" class="modalbtnsubmit">Submit</button>
-            </div>
-        </form>
-    </div>
-</div> -->
-
 
 {% endblock %}

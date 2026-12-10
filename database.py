@@ -29,14 +29,17 @@ class db_class():
         )
 
 
-    def query(self, sql, one_record=False):
+    def query(self, sql, one_record=False, params=None):
 
         # Connect to database
         conn = self.connect()
 
         # Execute query
         with conn.cursor() as cursor:
-            cursor.execute(sql)
+            if params is not None:
+                cursor.execute(sql, params)
+            else:
+                cursor.execute(sql)
 
             if one_record == True:
                 # Get first/only result
@@ -49,6 +52,21 @@ class db_class():
         conn.close()
 
         return rows
+
+    def execute(self, sql, params=None):
+        # Execute an UPDATE or DELETE statement
+        conn = self.connect()
+
+        with conn.cursor() as cursor:
+            if params is not None:
+                rowcount = cursor.execute(sql, params)
+            else:
+                rowcount = cursor.execute(sql)
+
+        conn.commit()
+        conn.close()
+
+        return rowcount
     
 
     def insert(self, sql, params=None):
