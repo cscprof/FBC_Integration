@@ -31,6 +31,9 @@ def add_user():
     if request.method == "POST":
         # get the entered values from the signup page
         role_id = request.form.get('userRole', '').strip()
+        if role_id not in ('1', '2', '3'):
+            flash("Invalid user role.")
+            return render_template('signup/signup.html', form=request.form)
         first_name = request.form.get('first_name', '').strip()
         last_name = request.form.get('last_name', '').strip()
         middle_name = request.form.get('middle_name', '').strip()
