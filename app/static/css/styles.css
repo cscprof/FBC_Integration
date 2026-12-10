@@ -1,5 +1,18 @@
 /* signup button */
+.approval_button {
+    background-color: #91c636;
+    padding: 3px;
+    border-radius: 5px;
+}
+
+.denial_button {
+    background-color: red;
+    padding: 3px;
+    border-radius: 5px;
+}
+
 .sign-up {
+    color: #212529;
     background-color: #aaeb54;    
 }
 
@@ -277,6 +290,17 @@
 /*custom h2*/
 .header-2 {
     background-color: #aaeb54;
+    color: #2e44cc;
+    font-family: "Open Sans", sans-serif;
+    font-weight: 700;
+    padding: 8px 20px;
+    font-size: 1.5rem;
+    border-radius: 4px 4px 0 0;
+    margin-top: 20px;
+}
+
+/*custom h2*/
+.admin-event-header-2 {
     color: #2e44cc;
     font-family: "Open Sans", sans-serif;
     font-weight: 700;
@@ -596,7 +620,7 @@
     align-items: center;
     justify-content: center;
     font-size: 36px;
-    color: #aaa;
+    color: #555;
 }
 
 /*profile image in the navbar, different styling than on the profile page*/
@@ -739,3 +763,14 @@
     background-color: #1e33b8;
 }
 /*edit user profile info end*/
+/* Shared icon sizing and alignment. */
+.ui-icon {
+    width: 1.25em;
+    height: 1em;
+    flex-shrink: 0;
+    vertical-align: -0.125em;
+}
+
+.title .ui-icon {
+    color: #2e44cc;
+}
