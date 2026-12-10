@@ -335,13 +335,14 @@ def adminView():
             content_types = cursor.fetchall()
 
             for row in rows:
-                cursor.execute("""
-                    SELECT t.tag_name
-                    FROM event_tags et
-                    JOIN tags t ON et.tag_id = t.tag_id
-                    WHERE et.event_id = %s
-                """, (row['event_id'],))
-                event_schools = [s['tag_name'] for s in cursor.fetchall()]
+                with conn.cursor() as tagCursor:
+                    tagCursor.execute("""
+                        SELECT t.tag_name
+                        FROM event_tags et
+                        JOIN tags t ON et.tag_id = t.tag_id
+                        WHERE et.event_id = %s
+                    """, (row['event_id'],))
+                    event_schools = [s['tag_name'] for s in cursor.fetchall()]
 
                 # build a readable submitter name
                 if row.get('first_name') or row.get('last_name'):
@@ -376,6 +377,7 @@ def adminView():
         events = []
         schools = []
         content_types = []
+        rows = []
         print(f"Error fetching data: {e}")
     finally:
         conn.close()
