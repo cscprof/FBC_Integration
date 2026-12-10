@@ -10,10 +10,7 @@
 <div class="container">
     <div class="section">
         <h1 class="title has-text-centered">Event Administration</h1>
-
-        <p class="has-text-centered is-size-6 mb-5" style="color: #666; margin-top: 10px;">
-            Manage approved, cancelled, and pending events.
-        </p>  
+        
         {% if is_manager(current_user) %}
         <div class="uploadbutton add-event">
             <form action="/add-event" method="get">
@@ -215,7 +212,7 @@
                     {% endif %}
                     {% endfor %}
                 {% else %}
-                    <div class="resource">No events found in the database.</div>
+                    <div class="resource">No Events Found In The Database.</div>
                 {% endif %}
             </div>
 
@@ -262,7 +259,7 @@
                                     </form>
                                 </div>
                                 {% if event['url'] %}
-                                    <a href="{{ event['url'] }}" target="_blank" rel="noopener noreferrer" class="arrow">➜</a>
+                                    <a href="{{ event['url'] }}" target="_blank" rel="noopener noreferrer" class="past-arrow">➜</a>
                                 {% endif %}
                             </div>
                         {% endfor %}

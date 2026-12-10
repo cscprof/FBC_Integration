@@ -7,19 +7,20 @@
 {% endblock %}
 
 {% block content %}
+  <div class="title has-text-centered">User Administration</div>
 
-<div class="events-container">
-  <h1 class="title">User Administration</h1>
-
-  <div class="section">
-    <div class="header">Manage Users</div>
+  <div class="users">
 
     {% if users %}
-      <div class="controls-bar">
-        <input type="text" id="globalSearch" placeholder="Search users…" autocomplete="off" />
-        <span class="result-count" id="resultCount"></span>
-        <button class="clear-btn" id="clearBtn" type="button">Clear filters</button>
+      <div class="ua-search-container">
+        <span class="ua-search-icon">
+            <i class="ui-icon fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+        </span>
+        <input type="text" id="globalSearch" class=ua-search-input placeholder="Search users…" autocomplete="off" />
       </div>
+
+        <span class="result-count" id="resultCount"></span>
+        <button class="clr-btn" id="clearBtn" type="button">Clear filters</button>
 
       <div id="userList">
         {% for user in users %}
@@ -48,11 +49,6 @@
       <div class="resource">No users found.</div>
     {% endif %}
   </div>
-</div>
 
 <script src="{{ url_for('static', filename='js/userAdmin.js') }}"></script>
-
-
-    </div>
-</div>
 {% endblock %}
