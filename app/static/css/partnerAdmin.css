@@ -1,0 +1,122 @@
+.main-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 20px;
+}
+
+.partners{
+ background-color: #ffffff;
+    padding: 40px;
+    border-radius: 20px;
+    margin-top: 20px;
+    box-shadow: 0 8px 25px rgba(140, 198, 62, 0.20);
+}
+
+.partner-header {
+    color: #2e44cc;
+    font-family: "Open Sans", sans-serif;
+    font-weight: 700;
+    padding: 8px 0;
+    font-size: 1.5rem;
+    border-radius: 4px 4px 0 0;
+    margin-top: 20px;
+}
+
+.search-container {
+    position: relative;
+    flex: 1;
+    max-width: 320px;
+    min-width: 200px;
+}
+
+.search-input {
+    width: 100%;
+    padding: 6px 12px 6px 36px !important;
+    font-size: 14px !important;
+    line-height: 20px;
+    color: #24292f;
+    background-color: #ffffff;
+    border: 1px solid #d0d7de !important;
+    border-radius: 6px !important;
+    box-shadow: inset 0 1px 0 rgba(208, 215, 222, 0.2);
+    outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.search-icon {
+    position: absolute;
+    top: 50%;
+    left: 10px;
+    transform: translateY(-50%);
+    color: #57606a;
+    pointer-events: none;
+    display: flex;
+    align-items: center;
+}
+
+.header-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.clr-btn {
+    padding: 6px 12px;
+    font-size: 14px;
+    cursor: pointer !important;
+    color: #57606a;
+    margin: 0;
+}
+
+.clr-btn:hover {
+    color: black;
+}
+
+.partner-details {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px 20px;
+    font-size: 0.95rem;
+    color: #14171a;
+    --bulma-strong-color: #14171a;
+}
+
+.approve-btn {
+    background: none;
+    border: none;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 4px 6px;
+    border-radius: 4px;
+    color: #57606a;
+    transition: color 0.15s ease, background-color 0.15s ease;
+    text-decoration: none;
+}
+.approve-btn:hover {
+    color: #218838;
+    text-decoration: underline;
+}
+
+.denial-btn {
+    background: none;
+    border: none;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 4px 6px;
+    border-radius: 4px;
+    color: #57606a;
+    transition: color 0.15s ease, background-color 0.15s ease;
+    text-decoration: none;
+}
+.denial-btn:hover {
+    color: #cf222e !important;
+    text-decoration: underline;
+}
