@@ -40,12 +40,22 @@ def fetch_approved_events_json():
                 SELECT t.tag_name
                 FROM event_tags et
                 JOIN tags t ON et.tag_id = t.tag_id
-                WHERE et.event_id = %s
+                WHERE t.tag_type = 'school' AND et.event_id = %s
             """, (row['event_id'],))
             school_rows = cursor.fetchall()
+
+            cursor.execute("""
+                SELECT t.tag_name
+                FROM event_tags et
+                JOIN tags t ON et.tag_id = t.tag_id
+                WHERE t.tag_type != 'school' AND et.event_id = %s
+            """, (row['event_id'],))
+            other_rows = cursor.fetchall()
         conn.close()
         
+        
         schools = [s['tag_name'] for s in school_rows]
+        other_tags = [s['tag_name'] for s in other_rows]
         
         events.append({
             "title": row['name'],
@@ -55,6 +65,7 @@ def fetch_approved_events_json():
             "description": row.get('description'),
             "tag": row.get('content_type_name') or "N/A",
             "schools": schools,
+            "other_tags": other_tags,
             "registration_deadline": row['registration_deadline'].isoformat() if row['registration_deadline'] else None,
             "contact_name": row.get('contact_name'),
             "contact_phone": row.get('contact_phone'),
@@ -268,9 +279,11 @@ def calendar():
         with conn.cursor() as cursor:
             cursor.execute("SELECT tag_name FROM tags ORDER BY tag_name")
             schools = [row['tag_name'] for row in cursor.fetchall()]
+            cursor.execute("SELECT tag_name FROM tags WHERE tag_type!='school' ORDER BY tag_name")
+            other_tags = [row['tag_name'] for row in cursor.fetchall()]
     finally:
         conn.close()
-    return render_template('events/calendar.html', schools=schools)
+    return render_template('events/calendar.html', schools=schools, other_tags=other_tags)
 
 
 @events.route('/update_event/<int:event_id>/<string:action>')
@@ -297,6 +310,7 @@ def adminView():
     events = []
     schools = []
     content_types = []
+
     conn = get_db_connection()
     try:
         with conn.cursor() as cursor:
@@ -305,8 +319,8 @@ def adminView():
                        e.registration_deadline, e.user_id,
                        e.contact_name, e.contact_phone, e.contact_email,
                        e.event_address1, e.event_address2, e.event_city, e.event_state, e.event_postal_code,
-                       ct.name as content_type_name,
-                       u.username, u.first_name, u.last_name
+                       u.username, u.first_name, u.last_name,
+                       ct.name as content_type_name
                 FROM events e
                 LEFT JOIN content_types ct ON e.content_type = ct.content_type_id
                 LEFT JOIN users u ON e.user_id = u.user_id
@@ -320,7 +334,6 @@ def adminView():
             cursor.execute("SELECT content_type_id, name FROM content_types ORDER BY name")
             content_types = cursor.fetchall()
 
-            events = []
             for row in rows:
                 cursor.execute("""
                     SELECT t.tag_name
@@ -358,6 +371,7 @@ def adminView():
                     "event_state": row.get("event_state"),
                     "event_postal_code": row.get("event_postal_code"),
                 })
+
     except Exception as e:
         events = []
         schools = []
@@ -367,40 +381,23 @@ def adminView():
         conn.close()
 
     now = datetime.now()
-    pending_events = []
-    approved_events = []
-    cancelled_events = []
     past_events = []
-
     for ev in events:
-        status = ev.get('status')
-        is_past = False
-        if ev.get('end') and ev['end'] < now:
-            is_past = True
-        elif not ev.get('end') and ev.get('start') and ev['start'] < now:
-            is_past = True
-
-        if status == 'pending' or not status:
-            pending_events.append(ev)
-        elif status == 'cancelled':
-            cancelled_events.append(ev)
-        elif is_past:
+        if ev.get('status') != 'approved':
+            continue
+        event_end = ev.get('end') or ev.get('start')
+        if event_end and event_end < now:
             past_events.append(ev)
-        else:
-            approved_events.append(ev)
+
+    past_events.sort(key=lambda ev: ev.get('start') or datetime.min, reverse=True)
 
     return render_template(
         'events/eventAdmin.html',
         events=events,
-        pending_events=pending_events,
-        approved_events=approved_events,
-        cancelled_events=cancelled_events,
         past_events=past_events,
         schools=schools,
-        content_types=content_types
+        content_types=content_types,
     )
-
-
 
 @events.route('/edit_event/<int:event_id>', methods=['GET', 'POST'])
 @role_required(MANAGER_ROLES)
