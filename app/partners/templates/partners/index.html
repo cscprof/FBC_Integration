@@ -11,7 +11,7 @@
         {% for partner in partners %}
         
       <div class="examplepartners">
-            <div style="font-size: 20px;"><strong>Partner:</strong> <span class="searchable-text">{{ partner.name }}</span></div>
+            <div style="font-size: 20px;"><strong style="color:black">Partner:</strong> <span class="searchable-text">{{ partner.name }}</span></div>
             <div style="color: black">Contact: <span class="searchable-text">{{ partner.contact_name }}</span></div>
             <div style="color: black">Phone: <span class="searchable-text">{{ partner.phone }}</span></div>
             <div style="color: black">Email: <span class="searchable-text">{{ partner.email }}</span></div>    
@@ -23,9 +23,54 @@
     {% else %}
       <div class="resource">No partners found.</div>
     {% endif %}
-  </div>
-</div>
 
+    {% if current_user.role == 4 %}
+      <h1 style="font-size: 30px; margin: auto;">Your Users</h1>
+      {% if users %}
+        <div class="examplepartnerscontainer">
+          {% for user in users %}
+            {% if user.partner_id == current_user.partnerID and user.role_id == 4 %}
+          
+              <div class="examplepartners">
+                    <div style="font-size: 20px;"><strong style="color:black">User:</strong> <span class="searchable-text">{{ user.username }}</span></div>
+                    <div style="color: black">Email: <span class="searchable-text">{{ user.email }}</span></div>
+                    <div style="color: black">First Name: <span class="searchable-text">{{ user.first_name }}</span></div> 
+                    <div style="color: black">Last Name: <span class="searchable-text">{{ user.last_name }}</span></div>   
+              </div>
+            {% endif %}
+          {% endfor %}
+        </div>
+        <p class="no-results" id="noResults" style="display:none;">No partners match your search.</p>
+      {% else %}
+        <div class="resource">No partners found.</div>
+      {% endif %}
+    {% endif %}
+
+    {% if current_user.role == 4 %}
+      <h1 style="font-size: 30px; margin: auto;">Your Pending Users</h1>
+      {% if users %}
+        <div class="examplepartnerscontainer">
+          {% for user in users %}
+            {% if user.partner_id == current_user.partnerID and user.role_id != 4 %}
+          
+              <div class="examplepartners">
+                    <div style="font-size: 20px;"><strong style="color:black">User:</strong> <span class="searchable-text">{{ user.username }}</span></div>
+                    <div style="color: black">Email: <span class="searchable-text">{{ user.email }}</span></div>
+                    <div style="color: black">First Name: <span class="searchable-text">{{ user.first_name }}</span></div>
+                    <div style="color: black">Last Name: <span class="searchable-text">{{ user.last_name }}</span></div>  
+                    <div><form action ="/partners/approve/{{user.user_id}}"><button type="submit" class="approval_button">Approve</button><span class="searchable-text"></span></form><form action ="/partners/deny/{{user.user_id}}"><button type="submit" class="denial_button">Deny</button><span class="searchable-text"></span></form></div>  
+              </div>
+            {% endif %}
+          {% endfor %}
+        </div>
+        <p class="no-results" id="noResults" style="display:none;">No partners match your search.</p>
+      {% else %}
+        <div class="resource">No partners found.</div>
+      {% endif %}
+    {% endif %}
+
+
+<!--
 <script>
     // Search function
     (function () {
@@ -94,7 +139,7 @@
     applyFilter();
     })();
 </script>
-
+-->
 
 </div>
 <br>

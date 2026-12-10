@@ -109,7 +109,9 @@ def partners_page():
         with conn.cursor(DictCursor) as cursor:
             cursor.execute("SELECT * FROM partners WHERE approved = TRUE;")
             partners = cursor.fetchall()
-            return render_template('partners/index.html', partners=partners)
+            cursor.execute("SELECT * FROM users")
+            users = cursor.fetchall()
+            return render_template('partners/index.html', partners=partners, users=users)
     except Exception as e:
         flash(f"Error loading partners: {e}", "danger")
         return redirect(url_for('home.index'))
@@ -188,3 +190,49 @@ def add_partner():
         return redirect(url_for('partners.partners_thankyou_page'))
     #ask spear if we should redirect to thankyou or user login
 
+@partners.route("/partners/approve/<int:u>", methods=["GET", "POST"])
+def approve_partner(u):
+    conn = get_db_connection()
+    try:
+        with conn.cursor(DictCursor) as cursor:
+            cursor.execute("USE flourish_bc")
+            cursor.execute("update users SET role_id = 4 where user_id = %s", (u,))
+
+            cursor.execute("USE flourish_bc")
+            cursor.execute("SELECT * FROM `flourish_bc`.`partners`WHERE approved = TRUE;")
+            partners = cursor.fetchall()
+
+            cursor.execute("USE flourish_bc")
+            cursor.execute("SELECT * FROM `flourish_bc`.`users`")
+            users = cursor.fetchall()
+
+            cursor.execute("SELECT * FROM tags")
+            all_tags = cursor.fetchall()
+    finally:
+        conn.commit()
+        conn.close()
+        return render_template("/partners/index.html", partners=partners,users = users, all_tags=all_tags)
+
+@partners.route("/partners/deny/<int:u>", methods=["GET", "POST"])
+def deny_partner(u):
+    conn = get_db_connection()
+    try:
+        with conn.cursor(DictCursor) as cursor:
+            cursor.execute("USE flourish_bc")
+            cursor.execute("delete from users where user_id = %s", (u,))
+            #cursor.execute("delete from partners where partner_id = %s", (p,))
+
+            cursor.execute("USE flourish_bc")
+            cursor.execute("SELECT * FROM `flourish_bc`.`partners` WHERE approved = TRUE;")
+            partners = cursor.fetchall()
+
+            cursor.execute("USE flourish_bc")
+            cursor.execute("SELECT * FROM `flourish_bc`.`users`")
+            users = cursor.fetchall()
+
+            cursor.execute("SELECT * FROM tags")
+            all_tags = cursor.fetchall()
+    finally:
+        conn.commit()
+        conn.close()
+        return render_template("/partners/index.html", partners=partners,users=users, all_tags=all_tags)
