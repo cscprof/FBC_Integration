@@ -14,7 +14,7 @@
         <div class="resources">
             <div class="back-to-categories-bar">
                 <a href="{{ url_for('resources.resource_directory') }}" class="back-to-categories-btn">
-                    <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Back to Categories
+                    <i class="ui-icon fa-solid fa-arrow-left" aria-hidden="true"></i> Back to Categories
                 </a>
             </div>
 
@@ -74,7 +74,7 @@
                             <div class="resource-card-footer">
                                 {% if resource.url %}
                                 <span class="resource-card-domain">{{ resource.display_domain or resource.url }}</span>
-                                <i class="fa-solid fa-arrow-up-right-from-square resource-external-icon" aria-hidden="true"></i>
+                                <i class="ui-icon fa-solid fa-arrow-up-right-from-square resource-external-icon" aria-hidden="true"></i>
                                 {% else %}
                                 <span class="resource-card-domain resource-no-link">No website link</span>
                                 {% endif %}
@@ -91,14 +91,14 @@
 
             <div id="noResultsState" class="no-results-state" {% if resources %}style="display: none;"{% endif %}>
                 <div class="no-results-icon">
-                    <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                    <i class="ui-icon fa-solid fa-magnifying-glass" aria-hidden="true"></i>
                 </div>
                 <h3 class="no-results-title">No resources found</h3>
                 <p class="no-results-subtitle" id="noResultsSubtitle">
                     Try adjusting your search terms or switching to another category.
                 </p>
                 <button type="button" id="resetResourceFiltersBtn" class="reset-filters-btn">
-                    <i class="fa-solid fa-rotate-left" aria-hidden="true"></i> Reset Filters
+                    <i class="ui-icon fa-solid fa-rotate-left" aria-hidden="true"></i> Reset Filters
                 </button>
             </div>
         </div>
