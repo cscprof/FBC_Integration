@@ -26,9 +26,9 @@
           <div class="user-card"
                data-search="{{ (user.user_id ~ ' ' ~ user.first_name ~ ' ' ~ user.middle_name ~ ' ' ~ user.last_name ~ ' ' ~ user.email ~ ' ' ~ user.graduation_year ~ ' ' ~ user.username ~ ' ' ~ user.role_id)|lower }}">
             <div class="user-name">
-              <span class="searchable-text">
-                {{ user.first_name }} {{ user.last_name }}
-              </span>
+              <a class="user-name-link" href="{{ url_for('users.profile', username=user.username) }}">
+                <span class="searchable-text">{{ user.first_name }} {{ user.last_name }}</span>
+              </a>
               <a class="button" href="{{ url_for('users.edit_user', user_id=user.user_id) }}"><i class="ui-icon fa-solid fa-pen-to-square" aria-hidden="true"></i> Edit</a>
             </div>
 
